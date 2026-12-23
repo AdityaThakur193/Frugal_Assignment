@@ -1,0 +1,21 @@
+
+=== Server with replay protection ON ===
+[POST]   201 id=6b4ce064-0a28-4347-b45a-5d11b7cd87e9
+         challenge=63c816e4db1c6c5c... serverTimestamp=1798045363945626
+[SIGN]   microTimestamp=1798045363953366 salt=0006f1d23dfb05b2410d997c0b0247e7
+         X-Frugal-Mac=b05d8fd9fd4fa1d7f13014ded022477f... (128 hex chars)
+[PUT]    200 version=2
+[REPLAY] 409 {"error":"REPLAY_DETECTED"}
+         sent +0.09ms, answered +1.72ms after the PUT (limit 150ms)
+
+=== Server with replay protection OFF (control case) ===
+[POST]   201 id=ac5adabd-f41c-4b24-a5ce-faf18eddee9f
+         challenge=04a445a3e7324ab2... serverTimestamp=1798045363965182
+[SIGN]   microTimestamp=1798045363965877 salt=db47acbc3450b30311981e0b0354a597
+         X-Frugal-Mac=74d582377585bba6d9ef5ac3bcc3e3b0... (128 hex chars)
+[PUT]    200 version=2
+[REPLAY] 200 {"version":3}
+         sent +0.54ms, answered +1.94ms after the PUT (limit 150ms)
+[ALERT]  HIGH-RISK DATA-MUTATION VULNERABILITY: replay returned 200, data mutated=true
+
+PASS: replay rejected when protected; alert raised when protection is removed
