@@ -6,6 +6,7 @@
       "focusable": true,
       "focused": true
     },
+    "relations": {},
     "children": [
       {
         "ref": 2,
@@ -13,43 +14,53 @@
         "states": {
           "level": 1
         },
+        "relations": {},
         "children": []
       },
       {
         "ref": 3,
         "role": "paragraph",
         "states": {},
+        "relations": {},
         "children": []
       },
       {
         "ref": 4,
         "role": "region",
         "states": {},
+        "relations": {},
         "children": [
           {
-            "ref": 5,
+            "ref": 6,
             "role": "heading",
             "states": {
               "level": 2
             },
+            "relations": {},
             "children": []
           },
           {
-            "ref": 6,
+            "ref": 7,
             "role": "LabelText",
             "states": {},
+            "relations": {},
             "children": [
               {
-                "ref": 7,
-                "role": "spinbutton",
+                "ref": 16,
+                "role": "textbox",
                 "states": {
                   "invalid": "false",
                   "focusable": true,
                   "editable": "plaintext",
                   "settable": true,
-                  "required": false,
-                  "valuemin": 0,
-                  "valuemax": 0
+                  "multiline": false,
+                  "readonly": false,
+                  "required": false
+                },
+                "relations": {
+                  "labelledby": [
+                    7
+                  ]
                 },
                 "children": []
               }
@@ -62,6 +73,11 @@
               "invalid": "false",
               "focusable": true
             },
+            "relations": {
+              "controls": [
+                10
+              ]
+            },
             "children": []
           },
           {
@@ -71,6 +87,7 @@
               "disabled": true,
               "invalid": "false"
             },
+            "relations": {},
             "children": []
           },
           {
@@ -81,70 +98,86 @@
               "atomic": true,
               "relevant": "additions text"
             },
+            "relations": {},
             "children": []
           }
         ]
       },
       {
-        "ref": 11,
+        "ref": 5,
         "role": "region",
         "states": {},
+        "relations": {},
         "children": [
           {
-            "ref": 12,
+            "ref": 11,
             "role": "heading",
             "states": {
               "level": 2
             },
+            "relations": {},
             "children": []
           },
           {
-            "ref": 13,
+            "ref": 12,
             "role": "LabelText",
             "states": {},
+            "relations": {},
             "children": [
               {
-                "ref": 14,
-                "role": "textbox",
+                "ref": 17,
+                "role": "spinbutton",
                 "states": {
                   "invalid": "false",
                   "focusable": true,
                   "editable": "plaintext",
                   "settable": true,
-                  "multiline": false,
-                  "readonly": false,
-                  "required": false
+                  "required": false,
+                  "valuemin": 0,
+                  "valuemax": 0
+                },
+                "relations": {
+                  "labelledby": [
+                    12
+                  ]
                 },
                 "children": []
               }
             ]
           },
           {
-            "ref": 15,
+            "ref": 13,
             "role": "button",
             "states": {
               "invalid": "false",
               "focusable": true
             },
+            "relations": {
+              "controls": [
+                15
+              ]
+            },
             "children": []
           },
           {
-            "ref": 16,
+            "ref": 14,
             "role": "button",
             "states": {
               "disabled": true,
               "invalid": "false"
             },
+            "relations": {},
             "children": []
           },
           {
-            "ref": 17,
+            "ref": 15,
             "role": "status",
             "states": {
               "live": "polite",
               "atomic": true,
               "relevant": "additions text"
             },
+            "relations": {},
             "children": []
           }
         ]

@@ -45,7 +45,8 @@ const afterFrames = (count, action) =>
   requestAnimationFrame(() => (count > 1 ? afterFrames(count - 1, action) : action()));
 
 // ---------- stream ----------
-function validate({ price, balance }) {
+function validate({ tile, price, balance }) {
+  if (!(tile in tiles)) return { code: 'UNKNOWN_TILE', field: 'tile', received: tile };
   if (!(price > 0 && price <= 100_000)) return { code: 'PRICE_OUT_OF_RANGE', field: 'price', received: price };
   if (!Number.isSafeInteger(balance)) return { code: 'BALANCE_NOT_WHOLE_PAISE', field: 'balance', received: balance };
   return null;
@@ -61,13 +62,14 @@ socket.onmessage = ({ data }) => {
 
   if (error) {
     // Error boundary: the bad value is never rendered and the other tiles keep working.
-    tile.state = 'error';
+    if (tile) tile.state = 'error';
     const entry = document.createElement('pre');
     entry.textContent = JSON.stringify({ type: 'STREAM_VALIDATION_ERROR', tile: packet.tile, ...error });
     document.querySelector('#errors').append(entry);
   } else {
     Object.assign(tile, { state: 'active', price: packet.price, balance: packet.balance });
   }
+  if (!tile) return;
   moveGrid();
   tile.onFirstPaint = () => {
     audit.push({ type: 'painted', tile: packet.tile, at: performance.now() });
@@ -135,7 +137,7 @@ const tileAt = (px, py) => tiles.findIndex((_, index) => {
   return px >= x && px < x + TILE.width && py >= y && py < y + TILE.height;
 });
 const record = (type, event, extra) =>
-  audit.push({ type, tile: tileAt(event.clientX, event.clientY), at: performance.now(), trusted: event.isTrusted, ...extra });
+  audit.push({ type, tile: tileAt(event.clientX, event.clientY), x: event.clientX, y: event.clientY, at: performance.now(), trusted: event.isTrusted, ...extra });
 
 let pressX = null;
 let dragged = false;

@@ -11,21 +11,30 @@ const TARGET = { role: 'button', name: 'Confirm', enabled: true, within: { role:
 // Reduce Chromium's tree to what the system prompt allows: roles, states and live regions.
 // Names, text and URLs are removed, so the model cannot fall back to matching text.
 function simplifyTree(nodes) {
+  const HIDDEN_ROLES = ['none', 'generic', 'StaticText', 'InlineTextBox'];
+  const HIDDEN_STATES = ['url', 'valuetext'];
+  const property = (node, name) => node.properties?.find((p) => p.name === name)?.value.value;
+  // A plain <div> normally adds nothing, but it matters when it is a live or busy region.
+  const isVisible = (node) => !node.ignored
+    && (!HIDDEN_ROLES.includes(node.role.value) || property(node, 'live') || property(node, 'busy'));
+
   const byId = new Map(nodes.map((node) => [node.nodeId, node]));
-  const hiddenRoles = ['none', 'generic', 'StaticText', 'InlineTextBox'];
-  const hiddenStates = ['url', 'valuetext'];
-  let ref = 0;
+  // ref: opaque handle the model returns; valid for this snapshot only
+  const refs = new Map(nodes.filter(isVisible).map((node, index) => [node.backendDOMNodeId, index + 1]));
+
   const build = (node) => {
-    const visible = !node.ignored && !hiddenRoles.includes(node.role.value);
-    const entry = visible && {
-      ref: (ref += 1), // opaque handle the model returns; valid for this snapshot only
-      role: node.role.value,
-      states: Object.fromEntries((node.properties ?? [])
-        .filter((p) => !hiddenStates.includes(p.name))
-        .map((p) => [p.name, p.value.value])),
-    };
     const children = (node.childIds ?? []).flatMap((id) => build(byId.get(id)));
-    return visible ? [{ ...entry, children }] : children;
+    if (!isVisible(node)) return children;
+    const states = {};
+    const relations = {}; // e.g. controls: [10], pointing at another ref
+    for (const { name, value } of node.properties ?? []) {
+      if (value.relatedNodes) {
+        relations[name] = value.relatedNodes.map((related) => refs.get(related.backendDOMNodeId)).filter(Boolean);
+      } else if (!HIDDEN_STATES.includes(name)) {
+        states[name] = value.value;
+      }
+    }
+    return [{ ref: refs.get(node.backendDOMNodeId), role: node.role.value, states, relations, children }];
   };
   return build(nodes.find((node) => !node.parentId));
 }

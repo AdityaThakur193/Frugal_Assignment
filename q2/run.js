@@ -59,10 +59,11 @@ async function runScenario({ vulnerable }) {
     console.log(`[REPLAY] ${status} ${await replayed.text()}`);
     console.log(`         sent +${(replaySentAt - putFinishedAt).toFixed(2)}ms, answered +${answeredAfterMs.toFixed(2)}ms after the PUT (limit ${REPLAY_WINDOW_MS}ms)`);
 
-    assert.ok(answeredAfterMs <= REPLAY_WINDOW_MS, 'the replay must complete inside the 150 ms window');
     if (status === 200 || status === 201) {
       console.error(`[ALERT]  HIGH-RISK DATA-MUTATION VULNERABILITY: replay returned ${status}, data mutated=${mutated}`);
     }
+    // Checked after the alert, so a slow replay can never hide a vulnerability.
+    assert.ok(answeredAfterMs <= REPLAY_WINDOW_MS, 'the replay must complete inside the 150 ms window');
     return { status, mutated };
   } finally {
     await api.dispose();

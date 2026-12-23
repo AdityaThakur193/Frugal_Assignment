@@ -25,9 +25,9 @@ npm run q2      # about 1 s; starts and stops its own server
 | Server check | Response |
 |---|---|
 | MAC was already used | 409 |
-| Timestamp more than 5 s off, or challenge already used | 422 |
+| Timestamp more than 5 s off, or challenge unknown or already used | 422 |
 | MAC does not match | 401 |
-| Security headers missing or malformed | 400 |
+| Security headers missing or malformed, or body is not a JSON object | 400 |
 
 "Within exactly 150 ms" is read as: the replay must be sent and answered no later than 150 ms after the PUT response. The test asserts this.
 
@@ -37,7 +37,7 @@ npm run q2      # about 1 s; starts and stops its own server
 |---|---|
 | `[REPLAY] 409 {"error":"REPLAY_DETECTED"}` | The identical packet was rejected. The test also checks that the data did not change |
 | `answered +..ms after the PUT (limit 150ms)` | The replay finished inside the window |
-| `[ALERT] HIGH-RISK DATA-MUTATION VULNERABILITY` | The second run turns protection **off on purpose**. The replay returns 200 and changes data, so the alert fires |
+| `[ALERT] HIGH-RISK DATA-MUTATION VULNERABILITY` | The second run turns the replay checks **off on purpose** (signatures are still checked). The replay returns 200 and changes data, so the alert fires |
 
 Saved run: `evidence/run.log`.
 

@@ -24,9 +24,9 @@ const panel = (title, field, status) => `
   <section aria-label="${title}">
     <h2>${title}</h2>
     ${field}
-    <button type="button">Confirm</button>
+    <button type="button" aria-controls="result">Confirm</button>
     <button type="button" disabled>Confirm</button>
-    <div role="status" aria-live="polite">${status}</div>
+    <div id="result" role="status" aria-live="polite">${status}</div>
   </section>`;
 
 // Both panels contain a "Confirm" button, so the name alone is ambiguous. The order is

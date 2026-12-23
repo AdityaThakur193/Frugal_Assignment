@@ -23,7 +23,7 @@ npm run q3 -- --headed      # visible browser
 Limits:
 - It must be injected before the page's scripts run.
 - Closed roots written directly in HTML (`<template shadowrootmode="closed">`) never call `attachShadow()`, so it cannot see them. The browser's accessibility tree still can.
-- Role and name rules cover common elements, not the full ARIA specification.
+- Hidden elements are skipped. Role and name rules cover common elements, not the full ARIA specification.
 
 ## Part 2: the system prompt
 

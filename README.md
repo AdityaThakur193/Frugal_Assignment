@@ -2,11 +2,11 @@
 
 Node.js with Playwright. Each question has its own folder and README.
 
-| Folder | Question | Run |
+| Folder | What it proves | Run |
 |---|---|---|
-| [q1](q1/README.md) | Canvas drift, async race interception, circuit breaker, corrupted data | `npm run q1` |
-| [q2](q2/README.md) | HMAC chaining, stateful nonces, replay rejection | `npm run q2` |
-| [q3](q3/README.md) | Sealed shadow DOM finder, accessibility-tree system prompt | `npm run q3` |
+| [q1](q1/README.md) | A moving canvas target is found from pixels and clicked 30 to 100 ms after it changes colour, despite delayed packets. Corrupted values are caught | `npm run q1` |
+| [q2](q2/README.md) | An identical signed request, resent within 150 ms, is rejected and changes nothing | `npm run q2` |
+| [q3](q3/README.md) | The right button is found through 4 closed shadow roots on every reload. Includes the accessibility-tree system prompt | `npm run q3` |
 
 ## Setup
 
@@ -18,3 +18,11 @@ npx playwright install chromium
 ```
 
 Each command prints its evidence and ends with `PASS`. If any check fails, it stops with the failed assertion and a non-zero exit code. A saved run is in each folder's `evidence/`.
+
+## Videos to record
+
+One video per question. Each README has the detailed checklist.
+
+- [ ] Q1: running output, scroll through all source code, AI prompt history
+- [ ] Q2: running output, scroll through all source code, AI prompt history
+- [ ] Q3: running output, scroll through all source code, AI prompt history

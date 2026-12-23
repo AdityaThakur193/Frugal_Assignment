@@ -14,6 +14,8 @@ window.canvasEngine = (() => {
   const FIRE_AFTER_MS = 30;   // earliest moment we may act after the colour change
   const FIRE_BEFORE_MS = 65;  // later than this, the action chain could overrun 100 ms
 
+  const GIVE_UP_AFTER_MS = 20_000; // longest wait for a packet, so a dead stream cannot hang the test
+
   let offset = null; // last known grid origin {x, y}, in canvas pixels
 
   // Resolves just after a frame's callbacks have run, so we read what the app drew in THIS
@@ -21,6 +23,14 @@ window.canvasEngine = (() => {
   const nextFrame = () => new Promise((resolve) => {
     requestAnimationFrame(() => scheduler.postTask(resolve, { priority: 'user-blocking' }));
   });
+
+  // Returns a function that throws once the wait has gone on too long.
+  function startDeadline(what) {
+    const startedAt = performance.now();
+    return () => {
+      if (performance.now() - startedAt > GIVE_UP_AFTER_MS) throw new Error(`canvasEngine: timed out waiting for ${what}`);
+    };
+  }
 
   function readCanvas() {
     const canvas = document.querySelector('canvas');
@@ -75,7 +85,7 @@ window.canvasEngine = (() => {
     const found = findOffset(image);
     const driftPx = found && offset ? Math.hypot(found.x - offset.x, found.y - offset.y) : 0;
     if (found) offset = found;
-    return { image, driftPx };
+    return { image, driftPx, gridVisible: found !== null };
   }
 
   // Resolves once a tile has gone loading -> active and stayed healthy for 30 ms.
@@ -84,11 +94,15 @@ window.canvasEngine = (() => {
     let state;
     let frame;
 
+    const checkDeadline = startDeadline(`tile ${tile} to become active`);
+
     // Phase 1: watch the patch until it changes colour.
     while (state !== 'active') {
       await nextFrame();
+      checkDeadline();
       frame = observe();
       state = tileState(frame.image, tile);
+      if (state === 'error') return { fault: 'TILE_IN_ERROR_STATE' };
       if (state === 'loading') sawLoading = true;
       if (state === 'active' && !sawLoading) return { fault: 'MISSED_TRANSITION' };
     }
@@ -97,7 +111,7 @@ window.canvasEngine = (() => {
 
     // Phase 2: use the 30 ms before firing to prove the frame is live and still in place.
     let previousHeartbeat = heartbeat(frame.image);
-    let repainted = false;
+    let repainted = false; // did the latest frame repaint? an earlier one proves nothing now
     let driftWhileArming = 0;
     let elapsed = 0;
     while (elapsed < FIRE_AFTER_MS) {
@@ -106,7 +120,7 @@ window.canvasEngine = (() => {
       frame = observe();
       driftWhileArming += frame.driftPx;
       const currentHeartbeat = heartbeat(frame.image);
-      if (currentHeartbeat !== previousHeartbeat) repainted = true;
+      repainted = currentHeartbeat !== previousHeartbeat;
       previousHeartbeat = currentHeartbeat;
     }
 
@@ -126,13 +140,15 @@ window.canvasEngine = (() => {
 
   // Resolves with the grid offset after 10 consecutive frames that repaint and do not move.
   async function recalibrate() {
+    const checkDeadline = startDeadline('a steady grid');
     let healthyFrames = 0;
     let previousHeartbeat = '';
     while (healthyFrames < 10) {
       await nextFrame();
-      const { image, driftPx } = observe();
+      checkDeadline();
+      const { image, driftPx, gridVisible } = observe();
       const currentHeartbeat = heartbeat(image);
-      const healthy = currentHeartbeat !== previousHeartbeat && driftPx === 0;
+      const healthy = gridVisible && currentHeartbeat !== previousHeartbeat && driftPx === 0;
       healthyFrames = healthy ? healthyFrames + 1 : 0;
       previousHeartbeat = currentHeartbeat;
     }
@@ -141,8 +157,10 @@ window.canvasEngine = (() => {
 
   // Resolves with 'active' or 'error' as soon as the tile stops being grey.
   async function waitForOutcome(tile) {
+    const checkDeadline = startDeadline(`tile ${tile} to stop loading`);
     for (;;) {
       await nextFrame();
+      checkDeadline();
       const state = tileState(observe().image, tile);
       if (state === 'active' || state === 'error') return state;
     }

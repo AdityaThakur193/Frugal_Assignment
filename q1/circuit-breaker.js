@@ -19,6 +19,7 @@ export class CircuitBreaker {
 
   // action() must return { fault: null | 'REASON', ... }
   async run(action) {
+    if (this.state === 'OPEN') await this.recover(); // the last heal() failed, so try again first
     const result = await action();
 
     if (!result.fault) {
@@ -32,8 +33,13 @@ export class CircuitBreaker {
     const mustOpen = this.state === 'HALF_OPEN' || this.failures >= this.threshold;
     if (mustOpen) this.moveTo('OPEN', result.fault);
 
-    await this.heal(); // re-measure the grid offsets from pixels
-    if (mustOpen) this.moveTo('HALF_OPEN', 'grid offsets re-measured');
+    await this.recover();
     return result;
+  }
+
+  // Re-measure the grid offsets from pixels. If heal() throws, an open breaker stays open.
+  async recover() {
+    await this.heal();
+    if (this.state === 'OPEN') this.moveTo('HALF_OPEN', 'grid offsets re-measured');
   }
 }

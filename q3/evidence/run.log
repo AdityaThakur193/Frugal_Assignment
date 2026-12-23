@@ -1,8 +1,8 @@
-load 1: hosts c8da2ea4e > c1be048fd > c0a24e6e6 > cc8903faa -> clicked "Confirm" in Payment
-load 2: hosts cec6c54aa > c0b3bd1a0 > cd66e5c67 > c8d7d5c7f -> clicked "Confirm" in Payment
-load 3: hosts c6f24dff0 > cfc17ca41 > cd2e89210 > c0363b49b -> clicked "Confirm" in Payment
-load 4: hosts c8bacdaa1 > ce5f66a5e > c7f27c612 > c063de7c0 -> clicked "Confirm" in Payment
-load 5: hosts cdd0965f5 > c7f65dfc2 > c5cb2b05f > cabb48c8c -> clicked "Confirm" in Payment
+load 1: hosts cf5d1f653 > c76c91637 > cbe5f982e > c488d30c8 -> clicked "Confirm" in Payment
+load 2: hosts cf93ea0fa > c2aba0f98 > c82c07d05 > c22ba6e86 -> clicked "Confirm" in Payment
+load 3: hosts c4a460103 > cbbf08cab > c675ad3d2 > cbae026fc -> clicked "Confirm" in Payment
+load 4: hosts c0b33fe26 > cba68c3fd > c0b604022 > c78618ef9 -> clicked "Confirm" in Payment
+load 5: hosts c76ccbec9 > cfb176c45 > c79726ddd > c252dba62 -> clicked "Confirm" in Payment
 control: querySelectorAll finds 0 buttons, Playwright getByRole finds 0
 ambiguous query: deepFinder: expected 1 match for {"role":"button","name":"Confirm"}, found 4
 saved q3/evidence/ax-tree.json and q3/evidence/demo.png

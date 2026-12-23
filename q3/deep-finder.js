@@ -25,6 +25,8 @@ window.deepFinder = (() => {
     return TAG_ROLES[tag] ?? null;
   }
 
+  const NAMED_BY_CONTENT = ['button', 'link', 'checkbox', 'radio', 'tab', 'menuitem', 'option'];
+
   // A short version of the accessible-name algorithm: labelledby, aria-label, <label>, own text.
   function nameOf(element) {
     const clean = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
@@ -35,10 +37,17 @@ window.deepFinder = (() => {
     }
     if (element.hasAttribute('aria-label')) return clean(element.getAttribute('aria-label'));
     if (element.labels?.length) return clean([...element.labels].map((label) => label.textContent).join(' '));
-    return ['button', 'a'].includes(element.localName) ? clean(element.textContent) : '';
+    if (element.localName === 'input') return ['button', 'submit'].includes(element.type) ? clean(element.value) : '';
+    if (element.localName === 'section') return ''; // roleOf() asks for this name, so stop here
+    return NAMED_BY_CONTENT.includes(roleOf(element)) ? clean(element.textContent) : '';
   }
 
   const isDisabled = (element) => element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true';
+
+  // Assistive technology cannot reach these elements, so they must never match.
+  const isHidden = (element, ancestors) =>
+    !element.checkVisibility({ visibilityProperty: true })
+    || [element, ...ancestors].some((node) => node.getAttribute('aria-hidden') === 'true');
 
   // Depth-first walk that yields each element with its ancestors, stepping through shadow roots.
   function* walk(node, ancestors = []) {
@@ -59,6 +68,7 @@ window.deepFinder = (() => {
   function find(query) {
     const found = [...walk(document)].filter(({ element, ancestors }) =>
       matches(element, query)
+      && !isHidden(element, ancestors)
       && (query.enabled === undefined || isDisabled(element) !== query.enabled)
       && (!query.within || ancestors.some((ancestor) => matches(ancestor, query.within))));
     if (found.length !== 1) {

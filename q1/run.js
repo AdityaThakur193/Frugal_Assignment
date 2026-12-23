@@ -59,6 +59,8 @@ async function interactWithTile(page, cdp, tile) {
   const paintedAt = audit.find((entry) => entry.type === 'painted' && entry.tile === tile).at;
   const chain = audit
     .filter((entry) => entry.type !== 'painted' && entry.at > paintedAt)
+    // In a headed run your own mouse can cross the canvas; keep only the hover we sent.
+    .filter((entry) => entry.type !== 'hover' || (entry.x === target.x && entry.y === target.y))
     .map((entry) => ({ ...entry, reactionMs: entry.at - paintedAt }));
 
   const timings = chain.map((e) => `${e.type}@${e.reactionMs.toFixed(0)}ms`).join(' ');
