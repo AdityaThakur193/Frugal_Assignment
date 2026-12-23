@@ -1,0 +1,33 @@
+  0.05s --- Part 1: drift, delays, breaker and corruption, with UI validation ON ---
+  1.12s [proxy]   packet 0: fib=1 target=1000ms actual=1000ms
+  1.19s [action]  tile 0: grid offset (230,90) hover@58ms drag@58ms click@59ms
+  2.12s [proxy]   packet 1: fib=1 target=1000ms actual=1000ms
+  2.17s [action]  tile 1: grid offset (90,160) hover@39ms drag@39ms click@40ms
+  4.12s [proxy]   packet 2: fib=2 target=2000ms actual=2001ms
+  4.17s [engine]  tile 2: grid drifted 134px while arming, offsets updated
+  4.17s [action]  tile 2: grid offset (150,130) hover@39ms drag@39ms click@40ms
+  6.12s [proxy]   packet 3: fib=3 target=3000ms actual=3001ms
+  6.30s [engine]  tile 3: REPAINT_LAG, refused to click
+  6.30s [breaker] fault REPAINT_LAG (1 in a row)
+  6.47s [engine]  recalibrated from pixels, grid offset is now (60,100)
+  9.13s [proxy]   packet 4: fib=5 target=5000ms actual=5001ms
+  9.18s [engine]  tile 4: STALE_FRAME, refused to click
+  9.18s [breaker] fault STALE_FRAME (2 in a row)
+  9.18s [breaker] CLOSED -> OPEN (STALE_FRAME)
+  9.55s [engine]  recalibrated from pixels, grid offset is now (40,60)
+  9.55s [breaker] OPEN -> HALF_OPEN (grid offsets re-measured)
+ 13.13s [proxy]   packet 5: fib=8 target=8000ms actual=8001ms
+ 13.17s [action]  tile 5: grid offset (230,90) hover@40ms drag@40ms click@40ms
+ 13.17s [breaker] HALF_OPEN -> CLOSED (trial interaction landed)
+ 14.13s [proxy]   packet 6: fib=13 target=8000ms actual=8001ms
+ 14.17s [action]  tile 6: grid offset (90,160) hover@39ms drag@39ms click@40ms
+ 15.13s [proxy]   packet 7: fib=21 target=8000ms actual=8001ms  CORRUPTED {"price":10000000}
+ 15.15s [corrupt] tile 7: pixels=error verdict=ERROR_BOUNDARY {"type":"STREAM_VALIDATION_ERROR","tile":7,"code":"PRICE_OUT_OF_RANGE","field":"price","received":10000000}
+ 16.14s [proxy]   packet 8: fib=34 target=8000ms actual=8001ms  CORRUPTED {"balance":58000.4567}
+ 16.15s [corrupt] tile 8: pixels=error verdict=ERROR_BOUNDARY {"type":"STREAM_VALIDATION_ERROR","tile":8,"code":"BALANCE_NOT_WHOLE_PAISE","field":"balance","received":58000.4567}
+ 16.20s --- Part 2: same corruption with UI validation OFF (control case) ---
+ 17.25s [proxy]   packet 0: fib=1 target=1000ms actual=1000ms  CORRUPTED {"price":10000000}
+ 17.27s [corrupt] tile 0: pixels=active verdict=SILENT_ACCEPTANCE {"price":10000000,"balance":50000}
+ 18.25s [proxy]   packet 1: fib=1 target=1000ms actual=1000ms  CORRUPTED {"balance":51000.4567}
+ 18.27s [corrupt] tile 1: pixels=active verdict=SILENT_ACCEPTANCE {"price":107.25,"balance":51000.4567}
+ 18.31s PASS: all Q1 assertions held

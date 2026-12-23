@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live balance board</title>
+<style>
+  body { margin: 0; background: #0b1020; color: #dfe6ff; font: 14px system-ui, sans-serif; }
+  /* Pinned to 0,0 so canvas pixels and viewport coordinates are the same numbers. */
+  canvas { position: fixed; top: 0; left: 0; }
+  #errors { position: fixed; top: 510px; left: 16px; right: 16px; }
+  #errors pre { margin: 0 0 6px; padding: 8px 10px; background: #3a1220; border-left: 4px solid #dc3232; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<canvas width="800" height="500"></canvas>
+<div id="errors" role="alert"></div>
+
+<script>
+// ?guard=off disables packet validation, to show what silent acceptance looks like.
+const guardEnabled = new URLSearchParams(location.search).get('guard') !== 'off';
+
+const TILE = { width: 150, height: 90, gap: 20, columns: 3, count: 9 };
+const COLOUR = { loading: 'rgb(128,128,128)', active: 'rgb(0,200,120)', error: 'rgb(220,50,50)' };
+
+// The grid jumps to the next origin whenever a packet lands, so fixed coordinates go stale.
+const ORIGINS = [[40, 60], [230, 90], [90, 160], [270, 70], [150, 130], [60, 100], [250, 160]];
+
+// Faults triggered by the packet for a given tile.
+const CHAOS = { 2: 'late-drift', 3: 'repaint-lag', 4: 'stale-frame' };
+
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+const tiles = Array.from({ length: TILE.count }, () => ({ state: 'loading', knob: 0, selected: false }));
+const audit = []; // what the app really received; the test only reads this to verify
+let origin = ORIGINS[0];
+let hops = 0;
+let frameNumber = 0;
+let frozenUntil = 0;
+let hoveredTile = -1;
+window.board = { tiles, audit };
+
+const moveGrid = () => { hops += 1; origin = ORIGINS[hops % ORIGINS.length]; };
+const afterFrames = (count, action) =>
+  requestAnimationFrame(() => (count > 1 ? afterFrames(count - 1, action) : action()));
+
+// ---------- stream ----------
+function validate({ price, balance }) {
+  if (!(price > 0 && price <= 100_000)) return { code: 'PRICE_OUT_OF_RANGE', field: 'price', received: price };
+  if (!Number.isSafeInteger(balance)) return { code: 'BALANCE_NOT_WHOLE_PAISE', field: 'balance', received: balance };
+  return null;
+}
+
+const socket = new WebSocket(`ws://${location.host}/stream`);
+socket.binaryType = 'arraybuffer';
+socket.onmessage = ({ data }) => {
+  const view = new DataView(data);
+  const packet = { tile: view.getUint32(4, true), price: view.getFloat64(8, true), balance: view.getFloat64(16, true) };
+  const tile = tiles[packet.tile];
+  const error = guardEnabled ? validate(packet) : null;
+
+  if (error) {
+    // Error boundary: the bad value is never rendered and the other tiles keep working.
+    tile.state = 'error';
+    const entry = document.createElement('pre');
+    entry.textContent = JSON.stringify({ type: 'STREAM_VALIDATION_ERROR', tile: packet.tile, ...error });
+    document.querySelector('#errors').append(entry);
+  } else {
+    Object.assign(tile, { state: 'active', price: packet.price, balance: packet.balance });
+  }
+  moveGrid();
+  tile.onFirstPaint = () => {
+    audit.push({ type: 'painted', tile: packet.tile, at: performance.now() });
+    if (tile.state === 'active') causeChaos(CHAOS[packet.tile]);
+  };
+};
+
+function causeChaos(kind) {
+  if (kind === 'late-drift') afterFrames(1, moveGrid);
+  if (kind === 'repaint-lag') afterFrames(1, () => {
+    const end = performance.now() + 150;
+    while (performance.now() < end); // block the main thread
+  });
+  if (kind === 'stale-frame') { frozenUntil = performance.now() + 250; moveGrid(); }
+}
+
+// ---------- drawing ----------
+const tilePosition = (index) => [
+  origin[0] + (index % TILE.columns) * (TILE.width + TILE.gap),
+  origin[1] + Math.floor(index / TILE.columns) * (TILE.height + TILE.gap),
+];
+
+function draw() {
+  requestAnimationFrame(draw);
+  if (performance.now() < frozenUntil) return; // canvas shows old pixels while the model has moved on
+  frameNumber += 1;
+
+  ctx.fillStyle = '#0b1020';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#4f7cff';
+  ctx.fillRect((frameNumber * 4) % canvas.width, 0, 60, 4); // repaint heartbeat
+  ctx.font = '14px system-ui, sans-serif';
+  ctx.fillText(`Live balance board   validation: ${guardEnabled ? 'ON' : 'OFF'}   grid: ${origin.join(', ')}`, 16, 30);
+
+  tiles.forEach((tile, index) => {
+    const [x, y] = tilePosition(index);
+    ctx.fillStyle = COLOUR[tile.state];
+    ctx.fillRect(x, y, TILE.width, TILE.height);
+    ctx.fillStyle = '#0b1020';
+    ctx.fillText(`#${index} ${tile.state}`, x + 10, y + 20);
+    if (tile.state === 'active') {
+      ctx.fillText(`price ${tile.price}`, x + 10, y + 40);
+      ctx.fillText(`bal ${tile.balance}`, x + 10, y + 58);
+      ctx.fillRect(x + 10, y + 74, 130, 3);
+      ctx.fillRect(x + 60 + tile.knob, y + 68, 8, 15); // knob moved by dragging
+    }
+    if (tile.selected || hoveredTile === index) {
+      ctx.strokeStyle = tile.selected ? '#ffffff' : '#0b1020';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 3, y + 3, TILE.width - 6, TILE.height - 6);
+    }
+  });
+
+  // Run only after the whole frame is drawn, so a fault never leaves a half-moved grid.
+  for (const tile of tiles) {
+    tile.onFirstPaint?.();
+    delete tile.onFirstPaint;
+  }
+}
+requestAnimationFrame(draw);
+
+// ---------- pointer input ----------
+const tileAt = (px, py) => tiles.findIndex((_, index) => {
+  const [x, y] = tilePosition(index);
+  return px >= x && px < x + TILE.width && py >= y && py < y + TILE.height;
+});
+const record = (type, event, extra) =>
+  audit.push({ type, tile: tileAt(event.clientX, event.clientY), at: performance.now(), trusted: event.isTrusted, ...extra });
+
+let pressX = null;
+let dragged = false;
+canvas.onmousedown = (event) => { pressX = event.clientX; dragged = false; };
+canvas.onmousemove = (event) => {
+  hoveredTile = tileAt(event.clientX, event.clientY);
+  if (pressX === null) record('hover', event);
+};
+canvas.onmouseup = (event) => {
+  const dx = event.clientX - pressX;
+  pressX = null;
+  if (Math.abs(dx) < 5) return;
+  dragged = true;
+  record('drag', event, { dx });
+  if (hoveredTile >= 0) tiles[hoveredTile].knob += dx;
+};
+canvas.onclick = (event) => {
+  if (dragged) { dragged = false; return; } // browsers emit a click after a drag; ignore it
+  record('click', event);
+  const index = tileAt(event.clientX, event.clientY);
+  if (index >= 0) tiles[index].selected = true;
+};
+</script>
+</body>
+</html>
