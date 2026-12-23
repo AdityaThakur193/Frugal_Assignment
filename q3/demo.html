@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sealed shadow DOM demo</title></head>
+<body>
+<h1>Sealed shadow DOM demo</h1>
+<p>Every component below uses a closed shadow root, and every class name changes on reload.</p>
+<script>
+// Simulates a build with hashed CSS modules: no class name survives a reload.
+const randomClass = () => `c${crypto.randomUUID().slice(0, 8)}`;
+
+// Wraps content in `depth` nested hosts, each with its own CLOSED shadow root.
+function seal(content, depth) {
+  const host = document.createElement('div');
+  host.className = randomClass();
+  const root = host.attachShadow({ mode: 'closed' });
+  if (depth > 1) root.append(seal(content, depth - 1));
+  else root.innerHTML = content;
+  root.querySelectorAll('*').forEach((el) => { el.className = randomClass(); });
+  return host;
+}
+
+const panel = (title, field, status) => `
+  <style>section { border: 1px solid #999; border-radius: 6px; padding: 12px; margin: 12px 0; font: 15px system-ui; }</style>
+  <section aria-label="${title}">
+    <h2>${title}</h2>
+    ${field}
+    <button type="button">Confirm</button>
+    <button type="button" disabled>Confirm</button>
+    <div role="status" aria-live="polite">${status}</div>
+  </section>`;
+
+// Both panels contain a "Confirm" button, so the name alone is ambiguous. The order is
+// shuffled as well, so "the first one" is not a safe answer either.
+const panels = [
+  panel('Refund', '<label>Reason <input type="text"></label>', 'Refund idle'),
+  panel('Payment', '<label>Amount <input type="number" value="2500"></label>', 'Payment idle'),
+];
+if (Math.random() < 0.5) panels.reverse();
+panels.forEach((html) => document.body.append(seal(html, 4)));
+</script>
+</body>
+</html>

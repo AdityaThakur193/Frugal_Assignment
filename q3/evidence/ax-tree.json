@@ -1,0 +1,154 @@
+[
+  {
+    "ref": 1,
+    "role": "RootWebArea",
+    "states": {
+      "focusable": true,
+      "focused": true
+    },
+    "children": [
+      {
+        "ref": 2,
+        "role": "heading",
+        "states": {
+          "level": 1
+        },
+        "children": []
+      },
+      {
+        "ref": 3,
+        "role": "paragraph",
+        "states": {},
+        "children": []
+      },
+      {
+        "ref": 4,
+        "role": "region",
+        "states": {},
+        "children": [
+          {
+            "ref": 5,
+            "role": "heading",
+            "states": {
+              "level": 2
+            },
+            "children": []
+          },
+          {
+            "ref": 6,
+            "role": "LabelText",
+            "states": {},
+            "children": [
+              {
+                "ref": 7,
+                "role": "spinbutton",
+                "states": {
+                  "invalid": "false",
+                  "focusable": true,
+                  "editable": "plaintext",
+                  "settable": true,
+                  "required": false,
+                  "valuemin": 0,
+                  "valuemax": 0
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "ref": 8,
+            "role": "button",
+            "states": {
+              "invalid": "false",
+              "focusable": true
+            },
+            "children": []
+          },
+          {
+            "ref": 9,
+            "role": "button",
+            "states": {
+              "disabled": true,
+              "invalid": "false"
+            },
+            "children": []
+          },
+          {
+            "ref": 10,
+            "role": "status",
+            "states": {
+              "live": "polite",
+              "atomic": true,
+              "relevant": "additions text"
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "ref": 11,
+        "role": "region",
+        "states": {},
+        "children": [
+          {
+            "ref": 12,
+            "role": "heading",
+            "states": {
+              "level": 2
+            },
+            "children": []
+          },
+          {
+            "ref": 13,
+            "role": "LabelText",
+            "states": {},
+            "children": [
+              {
+                "ref": 14,
+                "role": "textbox",
+                "states": {
+                  "invalid": "false",
+                  "focusable": true,
+                  "editable": "plaintext",
+                  "settable": true,
+                  "multiline": false,
+                  "readonly": false,
+                  "required": false
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "ref": 15,
+            "role": "button",
+            "states": {
+              "invalid": "false",
+              "focusable": true
+            },
+            "children": []
+          },
+          {
+            "ref": 16,
+            "role": "button",
+            "states": {
+              "disabled": true,
+              "invalid": "false"
+            },
+            "children": []
+          },
+          {
+            "ref": 17,
+            "role": "status",
+            "states": {
+              "live": "polite",
+              "atomic": true,
+              "relevant": "additions text"
+            },
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+]
