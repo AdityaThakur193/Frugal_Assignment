@@ -19,10 +19,14 @@ npx playwright install chromium
 
 Each command prints its evidence and ends with `PASS`. If any check fails, it stops with the failed assertion and a non-zero exit code. A saved run is in each folder's `evidence/`.
 
-## Videos to record
+## Videos
 
-One video per question. Each README has the detailed checklist.
+One video per question, 1080p, no voiceover. Each shows the live test run, a scroll through all the source, and the AI prompt history.
 
-- [ ] Q1: running output, scroll through all source code, AI prompt history
-- [ ] Q2: running output, scroll through all source code, AI prompt history
-- [ ] Q3: running output, scroll through all source code, AI prompt history
+| Video | Length |
+|---|---|
+| [videos/q1-walkthrough.mp4](videos/q1-walkthrough.mp4) | 3:55 |
+| [videos/q2-walkthrough.mp4](videos/q2-walkthrough.mp4) | 1:49 |
+| [videos/q3-walkthrough.mp4](videos/q3-walkthrough.mp4) | 2:08 |
+
+The recordings were automated. The prompt history section is a transcript rendered from the Claude Code session log, not a capture of the app window. Cuts are marked.
