@@ -25,8 +25,8 @@ One video per question, 1080p, no voiceover. Each shows the live test run, a scr
 
 | Video | Length |
 |---|---|
-| [videos/q1-walkthrough.mp4](videos/q1-walkthrough.mp4) | 3:55 |
-| [videos/q2-walkthrough.mp4](videos/q2-walkthrough.mp4) | 1:49 |
-| [videos/q3-walkthrough.mp4](videos/q3-walkthrough.mp4) | 2:08 |
+| [videos/q1-walkthrough.mp4](videos/q1-walkthrough.mp4) | 3:54 |
+| [videos/q2-walkthrough.mp4](videos/q2-walkthrough.mp4) | 1:48 |
+| [videos/q3-walkthrough.mp4](videos/q3-walkthrough.mp4) | 2:07 |
 
 The recordings were automated. The prompt history section is a transcript rendered from the Claude Code session log, not a capture of the app window. Cuts are marked.
